@@ -40,7 +40,6 @@
     <a href="dt.html">DT</a>
     <a href="nb.html">NB</a>
     <a href="svm.html">SVM</a>
-    <a href="ensemble.html">Ensemble</a>
     <a href="regression.html">Regression</a>
     <a href="conclusions.html" class="active">Conclusions</a>
     <a href="aboutme.html">About Me</a>
@@ -49,74 +48,24 @@
 
 <div class="container">
     <div class="content-block">
-        <h2>Final Conclusions</h2>
-
-        <div class="callout">
-            <strong>Core message:</strong> Air quality patterns are measurable, understandable, and predictable enough to support earlier warnings and better day-to-day decisions.
-        </div>
-
-        <p>
-            The biggest message from this project is that air quality is not random. When we study AQI over long time periods and across different cities, repeated trends appear. Some places remain relatively stable, while others show frequent spikes. That pattern-based behavior is important because it allows communities to move from reacting late to preparing early.
-        </p>
-
-        <p>
-            Another key takeaway is that one day of AQI data is never enough to tell the full story. Air quality changes with traffic, weather, season, and city structure. Looking at trends over months and years gives a more reliable picture of public risk than checking isolated daily values.
-        </p>
-
-        <img src="viz12_yearly_trend.png" alt="Yearly AQI trend overview">
-
-        <h3>Most Important Findings</h3>
-        <ul class="takeaway-list">
-            <li>Strong recurring AQI patterns were visible in the historical data.</li>
-            <li>Classification models consistently separated safer and riskier days with high reliability.</li>
-            <li>SVM and Ensemble methods produced the strongest overall predictive performance in this project run.</li>
-            <li>Model agreement across methods increased confidence that the results were robust, not accidental.</li>
-        </ul>
-
-        <p>
-            The model sections of this site all point in the same direction: daily AQI conditions can be predicted well enough to support practical planning. This does not replace medical guidance, but it can improve decisions such as school outdoor schedules, sports timing, elderly-care advisories, and city-level warning notices.
-        </p>
-
-        <p>
-            Module 4 added two major strengths to the project. First, SVM demonstrated strong separation between clean and poor-air days across multiple kernel choices. Second, Ensemble Learning improved stability by combining model viewpoints, reducing the chance that a single weak model would dominate the final result.
-        </p>
-
+        <h2>What changes when we hold out later dates?</h2>
+        <p>I trained on 12,308 complete observations before 2020 and tested on the next 3,702.
+        The target is AQI ≥ 100. These results measure classification using same-day pollutants.</p>
         <table>
-            <tr>
-                <th>Question</th>
-                <th>Project Conclusion</th>
-            </tr>
-            <tr>
-                <td>Can AQI risk be predicted?</td>
-                <td>Yes, with consistently strong model performance across methods.</td>
-            </tr>
-            <tr>
-                <td>Which methods were most effective?</td>
-                <td>SVM and Ensemble methods showed the best reliability in this run.</td>
-            </tr>
-            <tr>
-                <td>Is this useful in practice?</td>
-                <td>Yes, for earlier warnings, safer activity planning, and better public communication.</td>
-            </tr>
+          <tr><th>Model</th><th>Accuracy</th><th>Misses</th><th>False alarms</th></tr>
+          <tr><td>Training majority</td><td>42.81%</td><td>0</td><td>2,117</td></tr>
+          <tr><td>Decision tree</td><td>89.79%</td><td>242</td><td>136</td></tr>
+          <tr><td>Logistic regression</td><td>90.11%</td><td>206</td><td>160</td></tr>
+          <tr><td>RBF SVM</td><td>90.71%</td><td>191</td><td>153</td></tr>
         </table>
-
-        <img src="viz13_city_comparison.png" alt="City-to-city AQI comparison">
-
-        <h3>Practical Recommendations</h3>
-        <ul class="takeaway-list">
-            <li>Use model outputs to trigger early public alerts on likely poor-air days.</li>
-            <li>Share city-specific AQI trends so local planning can be targeted.</li>
-            <li>Pair predictions with clear non-technical messaging for schools and households.</li>
-        </ul>
-
-        <h3>Future Scope</h3>
-        <p>
-            The next step is to connect this pipeline to live data streams and automate daily risk updates. Adding weather feeds, traffic indicators, and regional events could make predictions even more timely. A public dashboard with simple color-coded alerts would convert model output into immediate community value.
-        </p>
-
-        <p>
-            The end of this story is optimistic: with regular data collection and clear communication, cities can respond sooner and people can protect themselves better. The most important outcome is not only model accuracy, but practical action that improves everyday health.
-        </p>
+        <h3>Where the model fails</h3>
+        <p>The SVM missed about one in eight positive examples. The improvement over logistic regression amounts to
+        15 fewer misses and seven fewer false alarms. The majority baseline always predicted the higher category,
+        even though fewer than half of the test days belonged to it.</p>
+        <h3>Limits of this experiment</h3>
+        <p>The six pollutants contribute to the index itself. These results cannot establish advance warning performance.
+        Missing observations also reduce coverage from 26 cities to 24. A future study could hold out entire cities and test next-day predictions against persistence.</p>
+        <p><a href="module3_models.py">Evaluation script</a> · <a href="module4_results_summary.json">Archived ensemble results under the original split</a></p>
     </div>
 </div>
 

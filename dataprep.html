@@ -48,54 +48,13 @@
         <p>Data was gathered from the following sources:</p>
         <ul>
             <li><strong>API Source:</strong> <a href="https://waqi.info/">WAQI API</a> (World Air Quality Index)</li>
-            <li><strong>Static Dataset:</strong> <a href="city_day.csv">city_day.csv</a></li>
+            <li><strong>Static Dataset:</strong> <a href="https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india">city_day.csv</a></li>
         </ul>
         
-        <h3>1. API Data Gathering Code</h3>
-        <p>The following Python code was used to fetch the live data:</p>
-        <pre>
-import requests
-import pandas as pd
-import time
-
-# API Token hidden for security
-TOKEN = "****" 
-
-cities = ["london", "new-york", "los-angeles", "paris", "beijing", 
-          "delhi", "tokyo", "seoul", "shanghai", "berlin"]
-
-data_list = []
-print("Starting Data Collection from WAQI API...")
-
-for city in cities:
-    url = f"https://api.waqi.info/feed/{city}/?token={TOKEN}"
-    try:
-        response = requests.get(url)
-        data = response.json()
-        if data['status'] == 'ok':
-            result = data['data']
-            iaqi = result.get('iaqi', {})
-            row = {
-                "City": city,
-                "AQI": result.get('aqi', 'N/A'),
-                "PM2.5": iaqi.get('pm25', {}).get('v', 'N/A'),
-                "PM10": iaqi.get('pm10', {}).get('v', 'N/A'),
-                "NO2": iaqi.get('no2', {}).get('v', 'N/A'),
-                "SO2": iaqi.get('so2', {}).get('v', 'N/A'),
-                "O3": iaqi.get('o3', {}).get('v', 'N/A'),
-                "Lat": result.get('city', {}).get('geo', [None, None])[0],
-                "Lon": result.get('city', {}).get('geo', [None, None])[1]
-            }
-            data_list.append(row)
-    except Exception as e:
-        print(f"Connection error for {city}: {e}")
-    time.sleep(1)
-
-if data_list:
-    df = pd.DataFrame(data_list)
-    df.to_csv("waqi_city_data.csv", index=False)
-    print("SUCCESS! Data saved.")
-        </pre>
+        <h3>Two separate data sources</h3>
+        <p>The charts and classification models use historical Indian city data. The optional
+        <a href="collect_waqi.py">WAQI collector</a> retrieves a separate live snapshot.
+        It reads its credentials from the environment and runs only when explicitly requested.</p>
     </div>
 
     <div class="content-block">

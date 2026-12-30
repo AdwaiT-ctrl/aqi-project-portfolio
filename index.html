@@ -46,40 +46,21 @@
 
 <div class="container">
     <div class="content-block">
-        <h2>Topic Overview</h2>
-        <p>
-            At present, air pollution is thought to be one of the largest environmental health risks globally. It is estimated by the World Health Organization (WHO) that 6.7 million premature deaths occur annually as a result of exposure to ambient air pollution and household air pollution together. These pollutants, specifically Particulate Matter (PM2.5 and PM10), Nitrogen Dioxide (NO2), and Ground-level Ozone, are tacit exacerbators of cardiovascular diseases, stroke, chronic obstructive pulmonary disease (COPD), and lung cancer. In lesser-developed cities, the situation can be highly variable in terms of air quality depending on geography, industrial development, and local traffic regulations. The Air Quality Index (AQI) serves as a standard measure for relaying these risks to the public; using this metric, complex chemical concentrations become reduced to a straightforward color-based scale stretching from “Good” to “Hazardous.”
-        </p>
-        <p>
-            But AQI can only begin to be fully understood through a reading of the daily forecast if you find not only typical weather and air-pollution patterns but their inverse. Some, such as wildfires, are infrequent and catastrophic; others, like vehicle emissions or industrial runoff, are chronic and cyclical. Studies have suggested that lower-income communities are often most affected by this high burden of pollution, since they are more likely to live in neighborhoods where relatively high levels of AQI are recorded as a regular course of their proximity to highways and factories. Using historical air quality, weather forecasts, and readings from the sensors themselves, you can track levels as well as forecast dangerous spikes in pollution before they happen. This work is intended to address these issues to see how individual pollutants contribute towards the AQI and in predicting future air quality trends.
-        </p>
-        <p>
-            The goal of this project is to turn a complex environmental story into something clear, visual, and useful. Rather than treating air quality as a single number, I want to show how daily conditions build up over time and how different places can behave very differently even when they are part of the same region. That perspective matters because a brief pollution spike can affect public health, travel, outdoor activity, and long-term planning.
-        </p>
-        <p>
-            I also want the website to read like a short report, not just a dashboard. Each section is designed to stand on its own while still connecting back to the same central idea: cleaner air is not random, and patterns in the data can reveal where the biggest risks are and what seems to influence them the most.
-        </p>
-        <div class="intro-note">
-            <strong>Project focus:</strong> describe the problem, show the evidence, and explain what the air quality patterns suggest in a way that is easy to follow.
-        </div>
-        <img src="aqi.jpg" alt="AQI Scale">
-        <img src="aqi_intro_pipeline.svg" alt="AQI Story Pipeline">
-    </div>
-
-    <div class="content-block">
-        <h2>Research Questions</h2>
+        <h2>How well can six pollutant readings identify high-AQI days?</h2>
+        <p>Across 24 Indian cities, I compared seven classifiers using PM2.5, PM10, NO₂, CO, SO₂ and O₃.
+        Each example represents one city on one day. The target is whether that day's reported AQI reached 100.</p>
+        <div class="intro-note"><strong>90.71% accuracy on 3,702 later observations.</strong>
+        The best classifier still missed 191 of 1,585 days above or at the threshold.
+        <a href="conclusions.html">Read the error analysis</a>.</div>
+        <img src="viz9_seasonality.png" alt="Mean PM2.5 by month in the historical dataset">
+        <h2>Explore the study</h2>
         <ol>
-            <li>Which specific pollutant (PM2.5, NO2, SO2, or CO) has the highest correlation with an overall "Unhealthy" AQI rating?</li>
-            <li>Is there a detectable seasonal trend in air quality, such as improved air quality in winter versus summer?</li>
-            <li>Can we predict the AQI of a specific city based solely on weather data (temperature, humidity, and wind speed)?</li>
-            <li>Do rush-hour traffic times (8 AM and 5 PM) show a statistically significant increase in Carbon Monoxide levels compared to midday?</li>
-            <li>Are there distinct clusters of cities that share identical pollution profiles (e.g., "Industrial Cities" vs. "Traffic Cities")?</li>
-            <li>How accurately can we classify a day as "Safe" or "Hazardous" using only morning sensor data?</li>
-            <li>Does higher humidity positively or negatively correlate with particulate matter concentration?</li>
-            <li>What is the probability that a day with high Nitrogen Dioxide levels will also have high Ozone levels (Association Rule Mining)?</li>
-            <li>Can we forecast the AQI value for "tomorrow" based on the values of the previous 7 days?</li>
-            <li>Is there a significant difference in AQI volatility between coastal cities and inland cities?</li>
+          <li><a href="dataprep.html">Inspect the data</a> and compare seasonal patterns and city coverage.</li>
+          <li>Explore <a href="pca.html">principal components</a>, <a href="clustering.html">clusters</a> and <a href="arm.html">association rules</a>.</li>
+          <li>Compare the original classifiers with a <a href="conclusions.html">time-based evaluation</a>.</li>
         </ol>
+        <p>The models use same-day readings. A next-day forecast would need to use only information available before the target day.</p>
+        <p><a href="https://github.com/AdwaiT-ctrl/aqi-project-portfolio">Source code and reproduction instructions</a></p>
     </div>
 </div>
 

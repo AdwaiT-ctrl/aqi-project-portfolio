@@ -1,26 +1,19 @@
-"""Module 3 model experiments for the AQI portfolio.
+"""Classify same-day AQI from six pollutant readings."""
 
-The script uses the attached AQI dataset when it is present in the workspace.
-It keeps a fallback dataset so the file can still run if the CSV is missing.
-"""
-
-from __future__ import annotations
-
+import argparse
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.datasets import load_breast_cancer
-from sklearn.impute import SimpleImputer
-from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import BernoulliNB, CategoricalNB, GaussianNB, MultinomialNB
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import KBinsDiscretizer, FunctionTransformer, StandardScaler
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import FunctionTransformer, KBinsDiscretizer, StandardScaler
 from sklearn.svm import SVC
-
+from sklearn.tree import DecisionTreeClassifier
 
 RANDOM_STATE = 42
 DATA_PATH = Path("city_day.csv")
@@ -28,30 +21,35 @@ AQI_THRESHOLD = 100
 FEATURE_COLUMNS = ["PM2.5", "PM10", "NO2", "CO", "SO2", "O3"]
 
 
-def load_project_frame() -> tuple[pd.DataFrame, str, list[str]]:
-    """Load AQI data if it exists; otherwise fall back to a clean binary dataset."""
-    if DATA_PATH.exists():
-        frame = pd.read_csv(DATA_PATH)
-        frame["Date"] = pd.to_datetime(frame["Date"], errors="coerce")
-        numeric_columns = [column for column in FEATURE_COLUMNS + ["AQI"] if column in frame.columns]
-        for column in numeric_columns:
-            frame[column] = pd.to_numeric(frame[column], errors="coerce")
-        frame = frame.dropna(subset=numeric_columns).copy()
-        frame["label"] = (frame["AQI"] >= AQI_THRESHOLD).astype(int)
-        features = [column for column in FEATURE_COLUMNS if column in frame.columns]
-        return frame, "label", features
-
-    dataset = load_breast_cancer(as_frame=True)
-    frame = dataset.frame.copy()
-    frame["label"] = dataset.target
-    features = list(dataset.feature_names)
-    return frame, "label", features
+def load_project_frame(path: Path = DATA_PATH) -> tuple[pd.DataFrame, str, list[str]]:
+    required = ["City", "Date", *FEATURE_COLUMNS, "AQI"]
+    frame = pd.read_csv(path, usecols=required)
+    frame["Date"] = pd.to_datetime(frame["Date"], format="%Y-%m-%d")
+    if frame.duplicated(["City", "Date"]).any():
+        raise ValueError("Duplicate city-day observations")
+    for column in [*FEATURE_COLUMNS, "AQI"]:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame = frame.replace([np.inf, -np.inf], np.nan).dropna().copy()
+    if frame.empty:
+        raise ValueError("No complete city-day observations")
+    frame["label"] = (frame["AQI"] >= AQI_THRESHOLD).astype(int)
+    return frame, "label", FEATURE_COLUMNS
 
 
-def split_features_labels(frame: pd.DataFrame, label_column: str, features: list[str]):
-    X = frame[features].copy()
-    y = frame[label_column].astype(int).copy()
-    return train_test_split(X, y, test_size=0.25, random_state=RANDOM_STATE, stratify=y)
+def split_features_labels(frame, label_column, features, split="time"):
+    X, y = frame[features], frame[label_column]
+    if split == "random":
+        return train_test_split(
+            X, y, test_size=0.25, random_state=RANDOM_STATE, stratify=y
+        )
+    if split != "time":
+        raise ValueError("Choose time or random")
+    train = frame["Date"] < "2020-01-01"
+    if train.all() or y[train].nunique() != 2:
+        raise ValueError(
+            "Need both classes before 2020 and observations from 2020 onward"
+        )
+    return X[train], X[~train], y[train], y[~train]
 
 
 def evaluate_model(name: str, model, X_train, X_test, y_train, y_test):
@@ -65,37 +63,38 @@ def evaluate_model(name: str, model, X_train, X_test, y_train, y_test):
     }
 
 
-def run_all_models():
-    frame, label_column, features = load_project_frame()
-    X_train, X_test, y_train, y_test = split_features_labels(frame, label_column, features)
+def run_all_models(path=DATA_PATH, split="time"):
+    frame, label_column, features = load_project_frame(path)
+    X_train, X_test, y_train, y_test = split_features_labels(
+        frame, label_column, features, split
+    )
     median_threshold = np.nanmedian(X_train.values, axis=0)
 
     models = {
+        "Majority baseline": DummyClassifier(strategy="most_frequent"),
         "Logistic Regression": make_pipeline(
-            SimpleImputer(strategy="median"),
             StandardScaler(),
             LogisticRegression(max_iter=2000, random_state=RANDOM_STATE),
         ),
         "Decision Tree": make_pipeline(
-            SimpleImputer(strategy="median"),
             DecisionTreeClassifier(max_depth=4, random_state=RANDOM_STATE),
         ),
         "Gaussian NB": make_pipeline(
-            SimpleImputer(strategy="median"),
             GaussianNB(),
         ),
         "Multinomial NB": make_pipeline(
-            SimpleImputer(strategy="median"),
-            FunctionTransformer(lambda data: np.clip(data, a_min=0, a_max=None), validate=False),
+            FunctionTransformer(
+                lambda data: np.clip(data, a_min=0, a_max=None), validate=False
+            ),
             MultinomialNB(),
         ),
         "Bernoulli NB": make_pipeline(
-            SimpleImputer(strategy="median"),
-            FunctionTransformer(lambda data: (data > median_threshold).astype(int), validate=False),
+            FunctionTransformer(
+                lambda data: (data > median_threshold).astype(int), validate=False
+            ),
             BernoulliNB(),
         ),
         "Categorical NB": make_pipeline(
-            SimpleImputer(strategy="median"),
             KBinsDiscretizer(
                 n_bins=4,
                 encode="ordinal",
@@ -103,10 +102,9 @@ def run_all_models():
                 quantile_method="averaged_inverted_cdf",
             ),
             FunctionTransformer(lambda data: data.astype(int), validate=False),
-            CategoricalNB(),
+            CategoricalNB(min_categories=4),
         ),
         "Support Vector Machine": make_pipeline(
-            SimpleImputer(strategy="median"),
             StandardScaler(),
             SVC(kernel="rbf", C=1.0, gamma="scale", random_state=RANDOM_STATE),
         ),
@@ -121,7 +119,17 @@ def run_all_models():
 
 
 if __name__ == "__main__":
-    frame, X_train, X_test, y_train, y_test, results = run_all_models()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=DATA_PATH)
+    parser.add_argument("--split", choices=("time", "random"), default="time")
+    args = parser.parse_args()
+    try:
+        frame, X_train, X_test, y_train, y_test, results = run_all_models(
+            args.data, args.split
+        )
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(f"Split: {args.split}")
     print(f"Rows: {len(frame)}")
     print(f"Train size: {len(X_train)} | Test size: {len(X_test)}")
     for result in results:

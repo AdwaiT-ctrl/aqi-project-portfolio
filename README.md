@@ -1,1 +1,46 @@
-# aqi-project-portfolio
+# Classifying daily air quality in Indian cities
+
+Can six same-day pollutant measurements identify days when the reported air quality index reaches 100? This project compares seven classifiers with a majority-class baseline across 24 cities. The [static report source](index.html) includes 15 exploratory charts, PCA, clustering, association rules and model comparisons.
+
+![Correlation matrix for the six pollutants](viz1_heatmap.png)
+
+## Results on later dates
+
+I used 12,308 complete city-days before January 2020 for training and 3,702 from January 1 through July 1, 2020 for evaluation. Each row gets equal weight. A positive example has AQI ≥ 100, a project threshold.
+
+| Model | Accuracy | Missed positives | False positives |
+| --- | ---: | ---: | ---: |
+| Majority class from training | 42.81% | 0 | 2,117 |
+| Logistic regression | 90.11% | 206 | 160 |
+| Decision tree, depth 4 | 89.79% | 242 | 136 |
+| Gaussian Naive Bayes | 84.14% | 537 | 50 |
+| Multinomial Naive Bayes | 70.66% | 667 | 419 |
+| Bernoulli Naive Bayes | 88.38% | 310 | 120 |
+| Categorical Naive Bayes | 88.92% | 272 | 138 |
+| RBF support vector machine | 90.71% | 191 | 153 |
+
+The SVM caught 1,394 of 1,585 positive days. Logistic regression missed 15 more and is a useful simpler baseline. The distribution changed over time, so always predicting the training majority performed poorly.
+
+The measurements also contribute to AQI itself. This tests reconstruction with contemporaneous inputs. Forecasting tomorrow or generalizing to unseen cities would require separate experiments. Removing incomplete rows excludes 13,521 of the 29,531 original observations and may bias city coverage.
+
+## Run locally
+
+For the static site alone, run `python3 -m http.server 8000 --bind 127.0.0.1` in this directory and open [localhost](http://127.0.0.1:8000/). Serve only a checkout without private files.
+
+For the models, download `city_day.csv` from [Air Quality Data in India](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india) into the project root. Tested with Python 3.14. The reference CSV has SHA-256 `0d84b21c3e4878bbad8df362f2ab05f61ad959538dddf5918e714077ed3c1847`.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest -v
+python module3_models.py
+python module3_models.py --split random
+```
+
+The tests use synthetic data and require no credentials. The model command accepts `--data PATH`. It validates the schema, excludes incomplete rows, and fits transformations on training observations. The original stratified 75/25 split uses seed 42. The individual model pages and [archived ensemble results](module4_results_summary.json) describe earlier experiments and use different evaluation settings. The original ensemble and unsupervised training scripts are unavailable.
+
+## Other entry points
+
+- `python ml_aqi_.py` regenerates the 15 PNGs in the current directory. Its mean filling is for descriptive charts only. Run in a separate directory containing the CSV to preserve the original images.
+- `python collect_waqi.py` optionally collects a separate ten-city snapshot using an environment variable named `WAQI_TOKEN`. Set it through your local secret manager. Partial collections write successful rows to `waqi_city_data.csv` and return a failure status. The models never use this feed.
