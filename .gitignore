@@ -1,0 +1,6 @@
+.venv/
+.env
+__pycache__/
+.ruff_cache/
+city_day.csv
+waqi_city_data.csv
