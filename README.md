@@ -1,6 +1,8 @@
 # Classifying daily air quality in Indian cities
 
-Can six same-day pollutant measurements identify days when the reported air quality index reaches 100? This project compares seven classifiers with a majority-class baseline across 24 cities. The [static report source](index.html) includes 15 exploratory charts, PCA, clustering, association rules and model comparisons.
+**An RBF support vector machine correctly classified 3,358 of 3,702 city-days (90.71%) in the 2020 holdout.** The study compares seven classifiers using PM2.5, PM10, NO₂, CO, SO₂ and O₃ across 24 Indian cities. The target is whether the reported AQI reached 100 that day.
+
+[Evaluation code](module3_models.py) · [Tests](test_portfolio.py) · [Exploratory analysis](ml_aqi_.py) · [Study report](index.html)
 
 ![Correlation matrix for the six pollutants](viz1_heatmap.png)
 
@@ -21,7 +23,7 @@ I used 12,308 complete city-days before January 2020 for training and 3,702 from
 
 The SVM caught 1,394 of 1,585 positive days. Logistic regression missed 15 more and is a useful simpler baseline. The distribution changed over time, so always predicting the training majority performed poorly.
 
-The measurements also contribute to AQI itself. This tests reconstruction with contemporaneous inputs. Forecasting tomorrow or generalizing to unseen cities would require separate experiments. Removing incomplete rows excludes 13,521 of the 29,531 original observations and may bias city coverage.
+The six measurements contribute to the index itself. Accuracy measures same-day classification on later dates. Removing incomplete rows excludes 13,521 of the 29,531 original observations and may bias city coverage.
 
 ## Run locally
 
@@ -38,7 +40,7 @@ python module3_models.py
 python module3_models.py --split random
 ```
 
-The tests use synthetic data and require no credentials. The model command accepts `--data PATH`. It validates the schema, excludes incomplete rows, and fits transformations on training observations. The original stratified 75/25 split uses seed 42. The individual model pages and [archived ensemble results](module4_results_summary.json) describe earlier experiments and use different evaluation settings. The original ensemble and unsupervised training scripts are unavailable.
+The tests use synthetic data and require no credentials. The model command accepts `--data PATH`. It validates the schema, excludes incomplete rows, and fits transformations on training observations. The original stratified 75/25 split uses seed 42. The individual model pages and [archived ensemble results](module4_results_summary.json) describe earlier experiments and use different evaluation settings. The report also includes exploratory PCA, clustering and association rule figures.
 
 ## Other entry points
 
