@@ -23,6 +23,15 @@ I used 12,308 complete city-days before January 2020 for training and 3,702 from
 
 The SVM caught 1,394 of 1,585 positive days. Logistic regression missed 15 more and is a useful simpler baseline. The distribution changed over time, so always predicting the training majority performed poorly.
 
+### How did the SVM perform in new cities?
+
+| City coverage in training | Correct classifications | Accuracy |
+| --- | ---: | ---: |
+| 22 cities with earlier observations | 3,134 / 3,449 | 90.87% |
+| Aizawl and Kochi, absent from training | 224 / 253 | 88.54% |
+
+The second group covers two cities. These figures describe the observed split and give a first check on how the classifier handles new locations.
+
 The six measurements contribute to the index itself. Accuracy measures same-day classification on later dates. Removing incomplete rows excludes 13,521 of the 29,531 original observations and may bias city coverage.
 
 ## Run locally
